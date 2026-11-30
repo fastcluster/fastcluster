@@ -513,7 +513,12 @@ inline static void f_average( t_float * const b, const t_float a, const t_float 
   #endif
 }
 inline static void f_weighted( t_float * const b, const t_float a) {
-  *b = (a+*b)*.5;
+  // Halve before adding when the sum might overflow. Otherwise add first
+  // to preserve subnormal distances.
+  if (std::abs(a) > DBL_MAX*.5 || std::abs(*b) > DBL_MAX*.5)
+    *b = a*.5 + *b*.5;
+  else
+    *b = (a+*b)*.5;
   #ifndef FE_INVALID
 #if HAVE_DIAGNOSTIC
 #pragma GCC diagnostic push
