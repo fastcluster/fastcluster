@@ -134,6 +134,26 @@ def check(Z2, D, method):
       size[i2] = S
     print('OK.')
 
+def test_weighted_linkage_large_finite_distances():
+    scale = float.fromhex('0x1p+1023')
+    distances = np.array([1., scale, 1.5 * scale])
+
+    np.testing.assert_array_equal(
+        fc.weighted(distances),
+        [[0., 1., 1., 2.], [2., 3., 1.25 * scale, 3.]],
+    )
+
+
+def test_weighted_linkage_subnormal_distances():
+    smallest = np.finfo(np.float64).smallest_subnormal
+    distances = np.array([0., smallest, smallest])
+
+    np.testing.assert_array_equal(
+        fc.weighted(distances),
+        [[0., 1., 0., 2.], [2., 3., smallest, 3.]],
+    )
+
+
 def test(repeats=10):
     if repeats:
         iterator = range(repeats)
