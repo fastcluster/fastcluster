@@ -17,7 +17,7 @@ if fc.__version__ != version:
 
 import atexit
 def print_seed():
-  print("Seed: {0}".format(seed))
+  print("Linkage seed: {0}".format(seed))
 atexit.register(print_seed)
 
 seed = np.random.randint(0,1e9)
