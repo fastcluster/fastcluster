@@ -914,7 +914,14 @@ private:
 #pragma GCC diagnostic ignored "-Wold-style-cast"
 #endif
     PyObject * u = PySequence_ITEM(X_Python, i);
+    if (u==NULL) {
+      throw pythonerror();
+    }
     PyObject * v = PySequence_ITEM(X_Python, j);
+    if (v==NULL) {
+      Py_DECREF(u);
+      throw pythonerror();
+    }
     PyObject * result = PyObject_CallFunctionObjArgs(userfn, u, v, NULL);
     Py_DECREF(u);
     Py_DECREF(v);
@@ -1075,6 +1082,7 @@ static PyObject *linkage_vector_wrap(PyObject * const, PyObject * const args) {
     if (PyArray_NDIM(X) != 2) {
       PyErr_SetString(PyExc_ValueError,
                       "The input array must be two-dimensional.");
+      return NULL;
     }
     npy_intp const N_ = PyArray_DIM(X, 0);
     if (N_ < 1 ) {
